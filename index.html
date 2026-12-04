@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Open Agentic Study Abroad Planner</title>
+<meta name="description" content="A public open agentic website. A multi-agent network plans your study-abroad journey — country choice, budget, visa checklist, timeline, scholarships — in your browser, on your own LLM key.">
+<link rel="stylesheet" href="./styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230f3057'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif'%3EA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand"><span class="brand-mark">A</span><div><strong>Atlas</strong><span>Open Agentic Study Abroad Planner</span></div></div>
+    <nav>
+      <a href="#planner">Planner</a>
+      <a href="#countries">Countries</a>
+      <a href="#budget">Budget</a>
+      <a href="#scholarships">Scholarships</a>
+      <a href="#how">How it works</a>
+      <a href="#spec">Spec</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Plan studying abroad with a team of agents that run in your browser.</h1>
+    <p class="lede">Atlas is a public <strong>open agentic website</strong>: a multi-agent network compares
+    countries, budgets your first year in local currency and PKR, builds your visa checklist and timeline,
+    and asks a partner scholarship network for funding — all grounded in verified figures, all on
+    <strong>your</strong> LLM key. No key? The guided demo plans the same way, with no AI at all.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#planner">Start planning</a>
+      <a class="btn btn-secondary" href="#how">How the agents work</a>
+    </div>
+    <p class="fine" id="data-version-line">Data version — loading…</p>
+  </section>
+
+  <section id="planner" class="wrap panel">
+    <h2>Ask Atlas</h2>
+    <p>Chat with the agent network, or run the guided demo — the same tools, no key needed.</p>
+    <div class="mode-row" role="tablist">
+      <button id="mode-ai" class="mode-btn active" type="button">AI agent network <span class="tag">needs a key</span></button>
+      <button id="mode-demo" class="mode-btn" type="button">Guided demo <span class="tag">no key</span></button>
+    </div>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div class="sample-queries" id="sample-queries"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" autocomplete="off" placeholder="e.g. Compare the UK, Canada and Germany for a Master's in Computer Science…" aria-label="Message Atlas">
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+    <p class="fine">The agents only state facts returned by the site's tools. They never invent prices, deadlines or visa rules — and they never ask for passwords, passport numbers or card details.</p>
+    <details class="settings" id="settings-panel">
+      <summary>AI model settings — choose your LLM provider and key (BYOK)</summary>
+      <div class="settings-grid">
+        <label>Provider preset
+          <select id="preset-select"></select>
+        </label>
+        <label>Provider URL (OpenAI-compatible)
+          <input id="router-input" type="text" placeholder="https://openrouter.ai/api/v1">
+        </label>
+        <label>Model
+          <input id="model-input" type="text" placeholder="google/gemma-4-31b-it:free">
+        </label>
+        <label>API key <span class="fine">(stays in this browser; sent only to the provider above)</span>
+          <input id="key-input" type="password" autocomplete="off" placeholder="paste your key here">
+        </label>
+      </div>
+      <div class="settings-actions">
+        <button class="btn btn-primary" id="save-settings" type="button">Save and use this key</button>
+        <button class="btn btn-secondary" id="check-model" type="button">Check model exists</button>
+        <button class="btn btn-danger" id="delete-settings" type="button">Delete saved key</button>
+        <span id="settings-status" class="fine"></span>
+      </div>
+      <p class="fine">Suggested: OpenRouter's free model <code>google/gemma-4-31b-it:free</code> — create a free key at openrouter.ai. Otari keys work too (model <code>alibaba/qwen3.8-flash</code>). Your key is stored in this browser's localStorage only, never in a URL, prompt, or peer-site request, and you can delete it here at any time.</p>
+    </details>
+    <details class="trace" id="trace-panel">
+      <summary>Execution trace — what the agents did, which origins were contacted</summary>
+      <ol id="trace-list" class="trace-list"></ol>
+    </details>
+  </section>
+
+  <section id="countries" class="wrap">
+    <h2>Countries</h2>
+    <p>Six destinations, with the figures the agents use. Verified amounts are marked; the rest are indicative 2026 ranges.</p>
+    <div id="country-grid" class="country-grid"></div>
+    <div id="country-detail" class="panel country-detail" hidden></div>
+  </section>
+
+  <section id="budget" class="wrap panel">
+    <h2>First-year budget</h2>
+    <p>Same calculator the budget agent uses. PKR uses a live exchange rate when available; otherwise figures stay in the original currency.</p>
+    <form id="budget-form" class="inline-form">
+      <label>Country <select id="budget-country"></select></label>
+      <label>Level <select id="budget-level"><option value="bachelors">Bachelors</option><option value="masters" selected>Masters</option></select></label>
+      <label>Months <input id="budget-months" type="number" min="1" max="24" value="12"></label>
+      <button class="btn btn-primary" type="submit">Calculate</button>
+    </form>
+    <div id="budget-result"></div>
+  </section>
+
+  <section id="timeline" class="wrap panel">
+    <h2>Application timeline</h2>
+    <p>Same timeline the visa agent builds — working backwards from your target intake.</p>
+    <form id="timeline-form" class="inline-form">
+      <label>Country <select id="timeline-country"></select></label>
+      <label>Intake <input id="timeline-intake" type="text" value="September 2027" placeholder="September 2027"></label>
+      <button class="btn btn-primary" type="submit">Build timeline</button>
+    </form>
+    <div id="timeline-result"></div>
+  </section>
+
+  <section id="scholarships" class="wrap panel">
+    <h2>Scholarship finder</h2>
+    <p>The peer network's job, available here directly too. Only real scholarships, each with its official page.</p>
+    <form id="scholarship-form" class="inline-form">
+      <label>Country <select id="scholarship-country"><option value="">Any country</option></select></label>
+      <label>Level <select id="scholarship-level"><option value="">Any level</option><option value="bachelors">Bachelors</option><option value="masters">Masters</option><option value="phd">PhD</option></select></label>
+      <button class="btn btn-primary" type="submit">Find scholarships</button>
+    </form>
+    <div id="scholarship-result"></div>
+  </section>
+
+  <section id="saved" class="wrap panel">
+    <h2>Saved plans</h2>
+    <p>Plans the agent saved in this browser (with your confirmation). Nothing leaves your device.</p>
+    <div id="saved-plans"></div>
+  </section>
+
+  <section id="peer" class="wrap panel">
+    <h2>Call another agentic site</h2>
+    <p>Paste any open agentic website's network URL — for example another Atlas deployment, or a Marrow Point example site. Atlas fetches its <code>agent-manifest.json</code>, matches the network name exactly, and runs that network in <em>your</em> browser on <em>your</em> key, after you approve the contact. The peer never receives your key.</p>
+    <form id="peer-form" class="inline-form">
+      <label>Peer network URL <input id="peer-url" type="text" size="48" placeholder="https://example.com/scholarship_finder"></label>
+      <label>Request <input id="peer-request" type="text" size="40" placeholder="What scholarships do you offer?"></label>
+      <button class="btn btn-primary" type="submit">Ask the peer</button>
+    </form>
+    <div id="peer-result"></div>
+  </section>
+
+  <section id="how" class="wrap panel">
+    <h2>How it works</h2>
+    <ol class="how-list">
+      <li><strong>Networks are data, not code.</strong> <code>atlas.network.json</code> describes four agents and their instructions; <code>scholarships.network.json</code> describes the scholarship network. Both are public JSON you can read, copy and reuse.</li>
+      <li><strong>The browser is the agent container.</strong> <code>runtime/runtime.js</code> (original code, written from the MVP spec) validates the networks, runs the agent loop, calls your LLM provider, and dispatches tool calls.</li>
+      <li><strong>Facts come from tools, not from the model's memory.</strong> Eight registered site actions read a versioned on-page dataset. The agents are instructed to say "I don't know" rather than invent a figure.</li>
+      <li><strong>You pay for inference — or nothing at all.</strong> Bring your own key (OpenRouter free model suggested), or use the guided demo, which runs the same tools deterministically with no model call.</li>
+      <li><strong>Sites call sites.</strong> The planner calls the scholarship network as a peer after your consent; any other agentic site can call Atlas the same way, through <code>agent-manifest.json</code> and <code>links.json</code>.</li>
+    </ol>
+  </section>
+
+  <section id="spec" class="wrap panel">
+    <h2>Spec conformance</h2>
+    <p>These checks run live in your browser against the published files — the same checks as <code>tests/validate.mjs</code> in the repository.</p>
+    <div id="conformance-result"><p>Running checks…</p></div>
+    <p class="fine">Published files: <a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./atlas.network.json">atlas.network.json</a> · <a href="./scholarships.network.json">scholarships.network.json</a> · <a href="./links.json">links.json</a> · <a href="./agent-mcp.json">agent-mcp.json</a> · <a href="./.well-known/agent-card.json">.well-known/agent-card.json</a> · <a href="./runtime/runtime.js">runtime/runtime.js</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>Atlas</strong> — an open agentic website by Muhammad Hateem Hussain, built for the Open Agentic Web Challenge (Cognizant, Devpost). Open source (Apache-2.0). Data version <span id="footer-data-version">—</span>.</p>
+    <p class="fine">Indicative figures for planning only. Immigration amounts, tuition and living costs change every year and vary by university and city. Always verify on the official page linked for each country before you apply or pay anything. This site gives general information, not immigration advice.</p>
+  </div>
+</footer>
+
+<script src="./data.js"></script>
+<script src="./js/site-actions.js"></script>
+<script src="./runtime/runtime.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
