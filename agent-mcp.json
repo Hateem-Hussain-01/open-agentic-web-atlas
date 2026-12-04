@@ -1,0 +1,1 @@
+{"available":false,"front_man":"atlas_planner","network":"atlas_planner","protocol":"nsdeploy-agent-mcp/v1","reason":"This is a static bundle; a public MCP facade requires an application host. Grounded data is exposed through registered local site actions instead."}
