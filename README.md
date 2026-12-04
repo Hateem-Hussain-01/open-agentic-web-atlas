@@ -69,6 +69,13 @@ node tests/validate.mjs .
 
 The site also runs the same checks in the browser (see the "Spec conformance" section on the page).
 
+```bash
+# Site actions + runtime boot + peer loading + fail-closed checks (needs a static server)
+python3 -m http.server 8931 & node tests/smoke.cjs .
+# Full agent loop against a mock OpenAI-compatible LLM (delegation + tool call + grounded answer)
+python3 -m http.server 8933 & node tests/e2e-mock-llm.cjs .
+```
+
 ## AI use disclosure
 
 - The site's agent network was designed and written by the entrant; the runtime is original code.
