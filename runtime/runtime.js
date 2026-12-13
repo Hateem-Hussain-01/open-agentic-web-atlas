@@ -469,7 +469,12 @@
     loadLinks: loadLinks,
     /* Boot: fetch this site's manifest + front network, validate, return bundle. */
     boot: function (base) {
-      base = (base || "").replace(/\/$/, "");
+      if (!base) {
+        /* Default to the directory this page is served from, so the site works
+           both at a domain root and under a project subpath (GitHub Pages). */
+        base = window.location.pathname.replace(/\/[^/]*$/, "");
+      }
+      base = base.replace(/\/$/, "");
       return fetchJSON(base + "/agent-manifest.json").then(function (manifest) {
         var merrs = validateManifest(manifest);
         if (merrs.length) throw new Error("Manifest invalid: " + merrs.join(" "));
