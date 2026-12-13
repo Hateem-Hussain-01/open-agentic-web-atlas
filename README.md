@@ -9,7 +9,9 @@ Built by Muhammad Hateem Hussain (solo). Open source, Apache-2.0.
 
 ## Live demo
 
-Deploy this folder to any static host (see [DEPLOY.md](DEPLOY.md)). No build step, no server, no database.
+**https://hateem-hussain-01.github.io/open-agentic-web-atlas/** — deployed from this
+repository via GitHub Pages (GitHub Actions, see [DEPLOY.md](DEPLOY.md)). No build step,
+no server, no database.
 
 ## What makes it an open agentic website
 
