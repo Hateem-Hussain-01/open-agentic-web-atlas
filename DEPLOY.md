@@ -1,8 +1,20 @@
-# Deploy Atlas (Vercel)
+# Deploy Atlas
 
-Atlas is a static site: no build step, no environment variables, no server. Deploy takes ~5 minutes.
+Atlas is a static site: no build step, no environment variables, no server.
 
-## Option A — Vercel dashboard (recommended)
+## Live deployment — GitHub Pages (current)
+
+**Live URL: https://hateem-hussain-01.github.io/open-agentic-web-atlas/**
+
+Deployed from this repository by `.github/workflows/pages.yml` (GitHub Actions,
+Pages `build_type: workflow`) on every push to `main` and on manual
+`workflow_dispatch`. The workflow publishes the static site files only (tests and
+docs are excluded) and serves them with `Access-Control-Allow-Origin: *`, so other
+agentic sites can fetch `agent-manifest.json`, `links.json` and the network files
+cross-origin. `links.json` already points at the absolute peer URL
+`https://hateem-hussain-01.github.io/open-agentic-web-atlas/scholarship_finder`.
+
+## Alternative — Vercel dashboard
 
 1. Push this folder to GitHub as the repository root (see "Publish to GitHub" below).
 2. In the [Vercel dashboard](https://vercel.com/dashboard), click **Add New → Project**,
